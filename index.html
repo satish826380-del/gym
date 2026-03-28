@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FiTusion – Sculpt Your Body, Elevate Your Spirit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0a0a0a;
+      --lime: #b5f23d;
+      --cream: #e8f5c4;
+      --olive-dark: rgba(50,60,20,0.72);
+      --card-border: rgba(181,242,61,0.25);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: #fff;
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #111; }
+    ::-webkit-scrollbar-thumb { background: var(--lime); border-radius: 3px; }
+
+    /* ── Scroll reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+
+    /* ── Scroll progress ── */
+    #scroll-progress {
+      position: fixed; top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--lime), #8cd420);
+      z-index: 1001; width: 0%;
+    }
+
+    /* ══════════════════════════════
+       NAVBAR
+    ══════════════════════════════ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      transition: background 0.4s, backdrop-filter 0.4s, box-shadow 0.4s, padding 0.4s;
+    }
+    #navbar.scrolled {
+      background: rgba(10,10,10,0.9);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 2px 30px rgba(0,0,0,0.6);
+      padding-top: 12px; padding-bottom: 12px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-icon { width: 36px; height: 36px; }
+    .logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; }
+    .logo-text .fi { color: #fff; }
+    .logo-text .t  { color: var(--lime); }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 14px; font-weight: 500; letter-spacing: 0.5px;
+      color: rgba(255,255,255,0.75); transition: color 0.25s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 2px; background: var(--lime); transform: scaleX(0); transition: transform 0.3s;
+    }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+    .nav-links a:hover, .nav-links a.active { color: #fff; }
+    .nav-btns { display: flex; gap: 12px; align-items: center; }
+    .btn-pill {
+      padding: 10px 24px; border-radius: 50px; font-family: 'Barlow', sans-serif;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s; border: 2px solid transparent;
+    }
+    .btn-pill:hover { transform: scale(1.04); }
+    .btn-lime { background: var(--lime); color: #000; border-color: var(--lime); }
+    .btn-lime:hover { box-shadow: 0 0 22px rgba(181,242,61,0.45); }
+    .btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,0.5); }
+    .btn-outline:hover { border-color: var(--lime); color: var(--lime); }
+
+    /* ══════════════════════════════
+       FRAME HERO SECTION (animation starts from top)
+    ══════════════════════════════ */
+    #video-scroll {
+      height: 600vh;
+      position: relative;
+    }
+    .video-sticky {
+      position: sticky; top: 0; height: 100vh;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: #000;
+    }
+    #scrubFrames {
+      width: 100%; height: 100%; object-fit: cover;
+      object-position: center top;
+      display: block; will-change: transform;
+    }
+    /* Dark overlay for readability */
+    .scrub-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.15) 65%, rgba(0,0,0,0.65) 100%),
+        radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.35) 100%);
+      pointer-events: none;
+    }
+
+    /* ── Hero content overlaid on video ── */
+    .hero-content {
+      position: absolute; z-index: 5; text-align: center; padding: 0 20px;
+      will-change: transform, opacity;
+      transition: opacity 0.3s;
+    }
+    .hero-headline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(64px, 9vw, 120px);
+      line-height: 1.0; color: var(--cream);
+      letter-spacing: 3px; overflow: hidden;
+    }
+    .hero-headline .faded { color: var(--lime); opacity: 0.45; }
+    .hero-line { display: block; overflow: hidden; }
+    .hero-line-inner {
+      display: inline-block; transform: translateY(115%);
+      animation: heroSlide 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hero-line:nth-child(2) .hero-line-inner { animation-delay: 0.18s; }
+    @keyframes heroSlide { to { transform: translateY(0); } }
+
+    .hero-sub {
+      font-size: 16px; color: rgba(255,255,255,0.45); margin-top: 24px;
+      letter-spacing: 2px; text-transform: uppercase; font-weight: 400;
+      opacity: 0; animation: fadeUp 1s 0.5s forwards;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* PREV / NEXT */
+    .hero-side {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 6;
+      display: flex; flex-direction: column; cursor: pointer; user-select: none;
+    }
+    .hero-side span {
+      font-family: 'Bebas Neue', sans-serif; font-size: 17px;
+      letter-spacing: 4px; color: rgba(255,255,255,0.4); line-height: 1.4;
+      display: block; opacity: 0;
+      animation: fadeInLetter 0.5s forwards;
+    }
+    .hero-side span:nth-child(1) { animation-delay: 0.7s; }
+    .hero-side span:nth-child(2) { animation-delay: 0.8s; }
+    .hero-side span:nth-child(3) { animation-delay: 0.9s; }
+    .hero-side span:nth-child(4) { animation-delay: 1s; }
+    @keyframes fadeInLetter {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-side:hover span { color: var(--lime); transition: color 0.25s; }
+    .hero-side.left  { left: 36px; }
+    .hero-side.right { right: 36px; }
+
+    /* Stat cards */
+    .stat-card {
+      position: absolute; z-index: 6;
+      background: var(--olive-dark); border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 18px; padding: 18px 22px 14px; min-width: 110px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      opacity: 0; animation: cardIn 0.9s forwards;
+      will-change: transform; transition: transform 0.35s;
+    }
+    .stat-card:hover { transform: rotate(0deg) scale(1.08) !important; }
+    .stat-icon { font-size: 26px; margin-bottom: 2px; }
+    .stat-label { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.6); letter-spacing: 0.5px; }
+    .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 30px; color: #fff; line-height: 1; }
+
+    .card-hours { top: 32%; left: 16%; --r: -8deg; animation-delay: 0.3s; }
+    .card-kcal  { bottom: 22%; left: 22%; --r: 6deg; animation-delay: 0.5s; }
+    .card-poses { top: 32%; right: 16%; --r: 8deg; animation-delay: 0.4s; }
+    .card-sets  { bottom: 22%; right: 22%; --r: -6deg; animation-delay: 0.6s; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px) rotate(0deg) scale(0.8); }
+      to   { opacity: 1; transform: translateY(0) rotate(var(--r, 0deg)) scale(1); }
+    }
+    .stat-card.float { animation: float 5s ease-in-out infinite alternate; }
+    .card-hours.float { animation-delay: 0s; }
+    .card-kcal.float  { animation-delay: 1.2s; }
+    .card-poses.float { animation-delay: 0.6s; }
+    .card-sets.float  { animation-delay: 1.8s; }
+    @keyframes float {
+      0%   { transform: rotate(var(--r)) translate(0, 0); }
+      100% { transform: rotate(var(--r)) translate(0, -12px); }
+    }
+
+    /* Hero bottom bar */
+    .hero-social {
+      position: absolute; bottom: 38px; left: 60px; z-index: 6;
+      display: flex; align-items: center; gap: 14px;
+      opacity: 0; animation: fadeUp 1s 0.9s forwards;
+    }
+    .avatars { display: flex; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--lime);
+      margin-left: -12px; background: #222; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      opacity: 0; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    .avatar:first-child { margin-left: 0; animation-delay: 1s; }
+    .avatar:nth-child(2) { animation-delay: 1.15s; }
+    .avatar:nth-child(3) { animation-delay: 1.3s; }
+    @keyframes popIn { from { opacity:0; transform:scale(0); } to { opacity:1; transform:scale(1); } }
+    .social-text strong { font-family: 'Bebas Neue', sans-serif; font-size: 26px; display: block; line-height: 1; }
+    .social-text span { font-size: 13px; color: rgba(255,255,255,0.6); }
+
+    .hero-cta {
+      position: absolute; bottom: 36px; right: 52px; z-index: 6;
+      opacity: 0; animation: fadeUp 1s 1.1s forwards;
+    }
+    .btn-cta {
+      background: var(--lime); color: #000; font-family: 'Barlow', sans-serif;
+      font-size: 15px; font-weight: 700; padding: 15px 30px; border-radius: 50px;
+      border: none; cursor: pointer; letter-spacing: 0.5px;
+      transition: transform 0.22s, box-shadow 0.22s;
+    }
+    .btn-cta:hover { transform: scale(1.05); box-shadow: 0 0 28px rgba(181,242,61,0.5); }
+
+    /* Hero elements wrapper for fade control */
+    .hero-elements {
+      position: absolute; inset: 0; z-index: 5;
+      transition: opacity 0.5s;
+    }
+
+    /* ── Side background text (Sculpt / Elevate) ── */
+    .side-bg-text {
+      position: absolute; z-index: 2;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(50px, 7vw, 110px);
+      letter-spacing: 6px;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      text-transform: uppercase;
+      line-height: 1.05;
+      top: 50%; transform: translateY(-50%);
+      transition: opacity 0.6s;
+    }
+    .side-bg-text.left-text {
+      left: 3%;
+    }
+    .side-bg-text.right-text {
+      right: 3%; text-align: right;
+    }
+    .side-bg-text .side-word {
+      display: block;
+      transition: color 0.6s, text-shadow 0.6s, -webkit-text-stroke 0.6s;
+    }
+    .side-bg-text .side-word.dark {
+      color: rgba(232,245,196,0.85);
+    }
+    .side-bg-text .side-word.accent {
+      color: rgba(100,120,50,0.7);
+    }
+    .side-bg-text.glow .side-word.dark {
+      color: var(--cream);
+      text-shadow: 0 0 40px rgba(232,245,196,0.15);
+    }
+    .side-bg-text.glow .side-word.accent {
+      color: rgba(120,145,55,0.85);
+      text-shadow: 0 0 40px rgba(181,242,61,0.1);
+    }
+
+    /* ── Background stroke text (behind overlay) ── */
+    .scrub-bg-text {
+      position: absolute; z-index: 0;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(100px, 14vw, 200px);
+      letter-spacing: 12px;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(181,242,61,0.12);
+      text-align: center;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.8s, transform 0.8s cubic-bezier(0.16,1,0.3,1);
+      user-select: none;
+    }
+    .scrub-bg-text.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ── Front text layer ── */
+    .scrub-text {
+      position: absolute; z-index: 2;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 8vw, 110px);
+      color: #fff;
+      letter-spacing: 6px; text-align: center;
+      opacity: 0;
+      transform: translateY(50px) scale(0.88);
+      transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1),
+                  transform 0.7s cubic-bezier(0.16,1,0.3,1);
+      text-shadow: 0 4px 60px rgba(0,0,0,0.8), 0 0 120px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+    .scrub-text.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .scrub-text .scrub-sub {
+      display: block; font-family: 'Barlow', sans-serif;
+      font-size: 15px; letter-spacing: 8px; text-transform: uppercase;
+      color: var(--lime); margin-top: 14px; font-weight: 500;
+      text-shadow: none;
+    }
+    .scrub-text .scrub-num {
+      display: block; font-size: 14px; letter-spacing: 4px;
+      color: rgba(255,255,255,0.2); margin-bottom: 8px;
+      font-family: 'Barlow', sans-serif; font-weight: 600;
+    }
+
+    /* Progress + counter */
+    .scrub-progress-bar {
+      position: absolute; bottom: 0; left: 0;
+      height: 3px; background: var(--lime);
+      width: 0%; z-index: 7;
+    }
+    .scrub-counter {
+      position: absolute; bottom: 40px; right: 50px;
+      font-family: 'Bebas Neue', sans-serif; font-size: 72px;
+      color: rgba(255,255,255,0.06); z-index: 3; line-height: 1;
+      transition: color 0.5s;
+      opacity: 0; transition: opacity 0.5s;
+    }
+    /* Side markers */
+    .scrub-side-label {
+      position: absolute; z-index: 3;
+      font-family: 'Barlow', sans-serif; font-size: 11px;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: rgba(255,255,255,0.2);
+      writing-mode: vertical-lr;
+      opacity: 0; transition: opacity 0.5s;
+    }
+    .scrub-side-label.left  { left: 30px; top: 50%; transform: translateY(-50%) rotate(180deg); }
+    .scrub-side-label.right { right: 30px; top: 50%; transform: translateY(-50%); }
+
+    /* Dot indicators */
+    .scrub-dots {
+      position: absolute; left: 50%; bottom: 36px;
+      transform: translateX(-50%); z-index: 7;
+      display: flex; gap: 10px;
+      opacity: 0; transition: opacity 0.5s;
+    }
+    .scrub-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transition: background 0.4s, transform 0.4s;
+    }
+    .scrub-dot.active {
+      background: var(--lime);
+      transform: scale(1.3);
+    }
+
+    /* ══════════════════════════════
+       STATS BAR
+    ══════════════════════════════ */
+    #stats-bar {
+      background: #0e0e0e;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding: 48px 60px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 20px; text-align: center;
+      position: relative; z-index: 10;
+    }
+    .stat-item { padding: 10px 0; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif; font-size: 54px;
+      color: var(--lime); line-height: 1; display: block;
+    }
+    .stat-desc {
+      font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.45);
+      letter-spacing: 1px; text-transform: uppercase; margin-top: 6px;
+    }
+
+    /* ══════════════════════════════
+       FEATURES
+    ══════════════════════════════ */
+    #features {
+      padding: 100px 60px; background: var(--black);
+      position: relative; overflow: hidden; z-index: 10;
+    }
+    #features::before {
+      content: ''; position: absolute; top: -200px; right: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(181,242,61,0.05), transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .section-label {
+      font-size: 12px; font-weight: 600; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--lime); margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 5vw, 64px); color: var(--cream);
+      line-height: 1.05; margin-bottom: 60px;
+    }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .feature-card {
+      background: #111; border: 1px solid rgba(181,242,61,0.12);
+      border-radius: 20px; padding: 40px 34px;
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), border-color 0.35s, box-shadow 0.35s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::after {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(181,242,61,0.04), transparent);
+      transition: left 0.6s;
+    }
+    .feature-card:hover::after { left: 100%; }
+    .feature-card:hover {
+      border-color: var(--lime);
+      box-shadow: 0 0 40px rgba(181,242,61,0.12);
+      transform: translateY(-8px) !important;
+    }
+    .feature-icon { font-size: 40px; margin-bottom: 20px; display: block; }
+    .feature-title {
+      font-family: 'Bebas Neue', sans-serif; font-size: 28px;
+      color: #fff; margin-bottom: 10px; letter-spacing: 1px;
+    }
+    .feature-desc { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.5); }
+
+    /* ══════════════════════════════
+       CTA
+    ══════════════════════════════ */
+    #cta {
+      padding: 120px 60px; text-align: center;
+      background: linear-gradient(180deg, var(--black), #0d0d0d);
+      position: relative; overflow: hidden; z-index: 10;
+    }
+    #cta::before {
+      content: ''; position: absolute; bottom: -120px; left: 50%;
+      transform: translateX(-50%); width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(181,242,61,0.07), transparent 65%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .cta-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(44px, 6vw, 80px); color: var(--cream);
+      margin-bottom: 20px; line-height: 1.05;
+    }
+    .cta-sub {
+      font-size: 16px; color: rgba(255,255,255,0.45);
+      margin-bottom: 40px; max-width: 500px;
+      margin-left: auto; margin-right: auto; line-height: 1.6;
+    }
+    .cta-btn-big {
+      display: inline-block; padding: 18px 48px;
+      background: var(--lime); color: #000; border: none; border-radius: 50px;
+      font-family: 'Barlow', sans-serif; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .cta-btn-big:hover { transform: scale(1.06); box-shadow: 0 0 40px rgba(181,242,61,0.45); }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    #footer {
+      background: #080808; border-top: 1px solid rgba(255,255,255,0.05);
+      padding: 60px 60px 36px; z-index: 10; position: relative;
+    }
+    .footer-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 40px; flex-wrap: wrap; gap: 20px;
+    }
+    .footer-tagline {
+      font-family: 'Bebas Neue', sans-serif; font-size: 16px;
+      letter-spacing: 4px; color: rgba(255,255,255,0.3); margin-top: 6px;
+    }
+    .footer-links { display: flex; gap: 32px; list-style: none; flex-wrap: wrap; }
+    .footer-links a { font-size: 13px; color: rgba(255,255,255,0.45); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--lime); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.05); padding-top: 24px;
+      text-align: center; font-size: 12px; color: rgba(255,255,255,0.25);
+    }
+
+    /* ── Cursor glow ── */
+    #cursor-glow {
+      position: fixed; width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(181,242,61,0.06), transparent 70%);
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.4s;
+    }
+    body:hover #cursor-glow { opacity: 1; }
+
+    /* ── Scroll down indicator ── */
+    .scroll-hint {
+      position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+      z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0; animation: fadeUp 1s 1.4s forwards;
+    }
+    .scroll-hint span {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+    .scroll-arrow {
+      width: 20px; height: 20px; border-right: 2px solid rgba(255,255,255,0.3);
+      border-bottom: 2px solid rgba(255,255,255,0.3);
+      transform: rotate(45deg);
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50% { transform: rotate(45deg) translateY(6px); }
+    }
+
+    /* ══════════════════════════════
+       HAMBURGER MENU
+    ══════════════════════════════ */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      z-index: 1002;
+      background: none;
+      border: none;
+      padding: 6px;
+    }
+    .hamburger span {
+      display: block;
+      width: 26px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile nav overlay */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,0.97);
+      backdrop-filter: blur(20px);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 30px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .mobile-nav.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .mobile-nav a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      letter-spacing: 3px;
+      color: rgba(255,255,255,0.7);
+      transition: color 0.25s;
+    }
+    .mobile-nav a:hover, .mobile-nav a.active { color: var(--lime); }
+    .mobile-nav .mobile-nav-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+
+    /* ── Tablet (max-width: 1024px) ── */
+    @media (max-width: 1024px) {
+      #navbar { padding: 14px 30px; }
+      .nav-links { gap: 20px; }
+      .side-bg-text { font-size: clamp(40px, 6vw, 80px); }
+      .side-bg-text.left-text { left: 2%; }
+      .side-bg-text.right-text { right: 2%; }
+      .card-hours { left: 6%; }
+      .card-kcal  { left: 8%; }
+      .card-poses { right: 6%; }
+      .card-sets  { right: 8%; }
+      #features { padding: 80px 30px; }
+      #cta { padding: 100px 30px; }
+      #footer { padding: 50px 30px 30px; }
+      #stats-bar { padding: 40px 30px; }
+    }
+
+    /* ── Mobile (max-width: 768px) ── */
+    @media (max-width: 768px) {
+      #navbar { padding: 14px 20px; }
+      .nav-links { display: none; }
+      .nav-btns { display: none; }
+      .hamburger { display: flex; }
+      .mobile-nav { display: flex; }
+
+      /* Image: show the model centered on mobile portrait */
+      #scrubFrames { object-position: center center; }
+
+      .hero-headline { font-size: clamp(40px, 11vw, 64px); }
+      .hero-sub { font-size: 13px; letter-spacing: 1.5px; margin-top: 16px; }
+
+      /* Hide stat cards on mobile — they clutter the view */
+      .stat-card { display: none; }
+
+      .hero-side { display: none; }
+
+      /* Side text — hide on mobile to avoid overlap with center text */
+      .side-bg-text { display: none; }
+
+      /* Center scrub text — sized for mobile */
+      .scrub-text { font-size: clamp(42px, 12vw, 68px); letter-spacing: 3px; }
+      .scrub-text .scrub-sub { font-size: 13px; letter-spacing: 5px; margin-top: 12px; }
+      .scrub-text .scrub-num { font-size: 13px; }
+      .scrub-bg-text { font-size: clamp(56px, 18vw, 110px); letter-spacing: 4px; }
+      .scrub-counter { font-size: 40px; right: 16px; bottom: 28px; }
+      .scrub-side-label { display: none; }
+
+      .hero-social { left: 20px; bottom: 80px; }
+      .hero-social .avatar { width: 34px; height: 34px; font-size: 14px; margin-left: -10px; }
+      .hero-social .avatar:first-child { margin-left: 0; }
+      .social-text strong { font-size: 20px; }
+      .social-text span { font-size: 11px; }
+
+      .hero-cta { right: 20px; bottom: 30px; }
+      .btn-cta { padding: 12px 24px; font-size: 13px; }
+
+      .scroll-hint { display: none; }
+      #cursor-glow { display: none; }
+
+      #stats-bar { grid-template-columns: repeat(2, 1fr); padding: 32px 20px; gap: 16px; }
+      .stat-num { font-size: 40px; }
+      .stat-desc { font-size: 11px; }
+
+      #features { padding: 60px 20px; }
+      .features-grid { grid-template-columns: 1fr; gap: 16px; }
+      .feature-card { padding: 28px 24px; }
+      .section-title { margin-bottom: 36px; }
+
+      #cta { padding: 70px 20px; }
+      .cta-sub { font-size: 14px; }
+      .cta-btn-big { padding: 14px 36px; font-size: 14px; }
+
+      #footer { padding: 36px 20px 24px; }
+      .footer-top { flex-direction: column; align-items: flex-start; gap: 24px; }
+      .footer-links { gap: 20px; }
+    }
+
+    /* ── Small phones (max-width: 480px) ── */
+    @media (max-width: 480px) {
+      .hero-headline { font-size: clamp(28px, 9vw, 42px); }
+      .hero-sub { font-size: 10px; letter-spacing: 1px; }
+
+      .scrub-text { font-size: clamp(36px, 11vw, 56px); letter-spacing: 2px; }
+      .scrub-text .scrub-sub { font-size: 11px; letter-spacing: 4px; }
+      .scrub-text .scrub-num { font-size: 12px; }
+      .scrub-bg-text { font-size: clamp(48px, 16vw, 90px); letter-spacing: 2px; }
+      .scrub-counter { font-size: 30px; right: 12px; bottom: 22px; }
+      .scrub-dots { bottom: 20px; gap: 7px; }
+      .scrub-dot { width: 6px; height: 6px; }
+
+      .hero-social { left: 14px; bottom: 65px; }
+      .hero-social .avatar { width: 30px; height: 30px; font-size: 12px; }
+      .social-text strong { font-size: 18px; }
+      .social-text span { font-size: 10px; }
+
+      .hero-cta { right: 14px; bottom: 22px; }
+      .btn-cta { padding: 10px 20px; font-size: 11px; }
+
+      #stats-bar { padding: 24px 14px; gap: 12px; }
+      .stat-num { font-size: 32px; }
+      .stat-desc { font-size: 10px; letter-spacing: 0.5px; }
+
+      #features { padding: 48px 14px; }
+      .feature-card { padding: 24px 18px; border-radius: 14px; }
+      .feature-icon { font-size: 32px; margin-bottom: 14px; }
+      .feature-title { font-size: 22px; }
+      .feature-desc { font-size: 13px; }
+
+      #cta { padding: 60px 14px; }
+      .cta-title { margin-bottom: 14px; }
+      .cta-sub { font-size: 13px; margin-bottom: 28px; }
+      .cta-btn-big { padding: 12px 30px; font-size: 13px; }
+
+      #footer { padding: 28px 14px 20px; }
+      .footer-links { gap: 14px; flex-direction: column; }
+      .footer-links a { font-size: 12px; }
+      .footer-bottom { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="scroll-progress"></div>
+  <div id="cursor-glow"></div>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav id="navbar">
+    <div class="logo">
+      <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="13" width="5" height="10" rx="2" fill="#b5f23d"/>
+        <rect x="29" y="13" width="5" height="10" rx="2" fill="#b5f23d"/>
+        <rect x="7" y="10" width="4" height="16" rx="2" fill="#b5f23d"/>
+        <rect x="25" y="10" width="4" height="16" rx="2" fill="#b5f23d"/>
+        <rect x="11" y="16" width="14" height="4" rx="2" fill="white"/>
+      </svg>
+      <div class="logo-text">
+        <span class="fi">Fi</span><span class="t">T</span><span class="fi">usion</span>
+      </div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#video-scroll" class="active">Home</a></li>
+      <li><a href="#features">About</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#stats-bar">Service</a></li>
+      <li><a href="#video-scroll">Exercise</a></li>
+    </ul>
+    <div class="nav-btns">
+      <button class="btn-pill btn-lime">Contact Us</button>
+      <button class="btn-pill btn-outline">Get Started</button>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Nav Overlay -->
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#video-scroll" class="active">Home</a>
+    <a href="#features">About</a>
+    <a href="#features">Features</a>
+    <a href="#stats-bar">Service</a>
+    <a href="#video-scroll">Exercise</a>
+    <div class="mobile-nav-btns">
+      <button class="btn-pill btn-lime">Contact Us</button>
+      <button class="btn-pill btn-outline">Get Started</button>
+    </div>
+  </div>
+
+  <!-- ═══ VIDEO SCROLL SECTION (starts from top, includes hero) ═══ -->
+  <section id="video-scroll">
+    <div class="video-sticky">
+      <img id="scrubFrames" src="frame_000_delay-0.033s.jpg" alt="Animation frame" />
+
+      <div class="scrub-overlay"></div>
+
+      <!-- Side background text -->
+      <div class="side-bg-text left-text" id="sideBgLeft">
+        <span class="side-word dark">Sculpt</span>
+        <span class="side-word accent">Your</span>
+        <span class="side-word dark">Body,</span>
+      </div>
+      <div class="side-bg-text right-text" id="sideBgRight">
+        <span class="side-word dark">Elevate</span>
+        <span class="side-word accent">Your</span>
+        <span class="side-word dark">Spirit</span>
+      </div>
+
+      <!-- Hero elements overlaid on video (visible initially, fade on scroll) -->
+      <div class="hero-elements" id="heroElements">
+        <div class="hero-side left">
+          <span>P</span><span>R</span><span>E</span><span>V</span>
+        </div>
+        <div class="hero-side right">
+          <span>N</span><span>E</span><span>X</span><span>T</span>
+        </div>
+
+        <div class="hero-content" id="heroContent"></div>
+
+        <div class="stat-card card-hours">
+          <span class="stat-icon">🕐</span>
+          <span class="stat-label">Hours</span>
+          <span class="stat-value">1.5</span>
+        </div>
+        <div class="stat-card card-kcal">
+          <span class="stat-icon">🔥</span>
+          <span class="stat-label">Kcal</span>
+          <span class="stat-value">550</span>
+        </div>
+        <div class="stat-card card-poses">
+          <span class="stat-icon">🏃</span>
+          <span class="stat-label">Poses</span>
+          <span class="stat-value">20</span>
+        </div>
+        <div class="stat-card card-sets">
+          <span class="stat-icon">🏋️</span>
+          <span class="stat-label">Sets</span>
+          <span class="stat-value">5</span>
+        </div>
+
+        <div class="hero-social">
+          <div class="avatars">
+            <div class="avatar">💪</div>
+            <div class="avatar">🏋️</div>
+            <div class="avatar">🤸</div>
+          </div>
+          <div class="social-text">
+            <strong>12k+</strong>
+            <span>Happy Spirits</span>
+          </div>
+        </div>
+
+        <div class="hero-cta">
+          <button class="btn-cta">Let's Start &gt;&gt;&gt;</button>
+        </div>
+
+        <div class="scroll-hint" id="scrollHint">
+          <span>Scroll</span>
+          <div class="scroll-arrow"></div>
+        </div>
+      </div>
+
+      <!-- Background stroke text (appears after hero fades) -->
+      <div class="scrub-bg-text" id="bg-0">TRAIN</div>
+      <div class="scrub-bg-text" id="bg-1">GRIND</div>
+      <div class="scrub-bg-text" id="bg-2">PUSH</div>
+      <div class="scrub-bg-text" id="bg-3">RISE</div>
+
+      <!-- Front text (appears after hero fades) -->
+      <div class="scrub-text" id="txt-0">
+        <span class="scrub-num">01 / 04</span>
+        Train Hard
+        <span class="scrub-sub">Discipline is freedom</span>
+      </div>
+      <div class="scrub-text" id="txt-1">
+        <span class="scrub-num">02 / 04</span>
+        Stay Consistent
+        <span class="scrub-sub">Day after day</span>
+      </div>
+      <div class="scrub-text" id="txt-2">
+        <span class="scrub-num">03 / 04</span>
+        Push Your Limits
+        <span class="scrub-sub">Comfort zone is a danger zone</span>
+      </div>
+      <div class="scrub-text" id="txt-3">
+        <span class="scrub-num">04 / 04</span>
+        Achieve Greatness
+        <span class="scrub-sub">The only way is through</span>
+      </div>
+
+      <span class="scrub-side-label left">Scroll to explore</span>
+      <span class="scrub-side-label right">FiTusion</span>
+
+      <div class="scrub-dots" id="scrubDots">
+        <div class="scrub-dot active" data-i="0"></div>
+        <div class="scrub-dot" data-i="1"></div>
+        <div class="scrub-dot" data-i="2"></div>
+        <div class="scrub-dot" data-i="3"></div>
+      </div>
+
+      <div class="scrub-progress-bar" id="scrubBar"></div>
+      <div class="scrub-counter" id="scrubCounter">01</div>
+    </div>
+  </section>
+
+  <!-- ═══ STATS BAR ═══ -->
+  <section id="stats-bar">
+    <div class="stat-item reveal reveal-d1">
+      <span class="stat-num" data-target="200">0</span>
+      <p class="stat-desc">Workout Plans</p>
+    </div>
+    <div class="stat-item reveal reveal-d2">
+      <span class="stat-num" data-target="50">0</span>
+      <p class="stat-desc">Expert Trainers</p>
+    </div>
+    <div class="stat-item reveal reveal-d3">
+      <span class="stat-num" data-target="12000">0</span>
+      <p class="stat-desc">Members</p>
+    </div>
+    <div class="stat-item reveal reveal-d4">
+      <span class="stat-num" data-target="98">0</span>
+      <p class="stat-desc">Success Rate</p>
+    </div>
+  </section>
+
+  <!-- ═══ FEATURES ═══ -->
+  <section id="features">
+    <p class="section-label reveal">What We Offer</p>
+    <h2 class="section-title reveal reveal-d1">Built For Champions.<br>Designed For You.</h2>
+    <div class="features-grid">
+      <div class="feature-card reveal reveal-d1">
+        <span class="feature-icon">🏋️</span>
+        <h3 class="feature-title">Custom Workouts</h3>
+        <p class="feature-desc">Personalized training plans engineered around your goals, fitness level, and schedule — so every rep counts.</p>
+      </div>
+      <div class="feature-card reveal reveal-d2">
+        <span class="feature-icon">🥗</span>
+        <h3 class="feature-title">Nutrition Guide</h3>
+        <p class="feature-desc">Science-backed diet and meal planning tailored to fuel performance, recovery, and long-term transformation.</p>
+      </div>
+      <div class="feature-card reveal reveal-d3">
+        <span class="feature-icon">📊</span>
+        <h3 class="feature-title">Progress Tracking</h3>
+        <p class="feature-desc">Real-time analytics and body metrics that keep you accountable and visually show how far you've come.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CTA ═══ -->
+  <section id="cta">
+    <h2 class="cta-title reveal">Ready To Transform<br>Your Body?</h2>
+    <p class="cta-sub reveal reveal-d1">Join 12,000+ members who have already started their journey. Your best self is waiting.</p>
+    <button class="cta-btn-big reveal reveal-d2">Start Your Journey</button>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer id="footer">
+    <div class="footer-top reveal">
+      <div>
+        <div class="logo">
+          <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="13" width="5" height="10" rx="2" fill="#b5f23d"/>
+            <rect x="29" y="13" width="5" height="10" rx="2" fill="#b5f23d"/>
+            <rect x="7" y="10" width="4" height="16" rx="2" fill="#b5f23d"/>
+            <rect x="25" y="10" width="4" height="16" rx="2" fill="#b5f23d"/>
+            <rect x="11" y="16" width="14" height="4" rx="2" fill="white"/>
+          </svg>
+          <div class="logo-text">
+            <span class="fi">Fi</span><span class="t">T</span><span class="fi">usion</span>
+          </div>
+        </div>
+        <p class="footer-tagline">Sculpt. Elevate. Transform.</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#video-scroll">Home</a></li>
+        <li><a href="#features">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#stats-bar">Service</a></li>
+        <li><a href="#video-scroll">Exercise</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">&copy; 2025 FiTusion. All rights reserved.</div>
+  </footer>
+
+  <script>
+    /* ═══ HAMBURGER MENU ═══ */
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobileNav');
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      mobileNav.classList.toggle('open');
+      document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+    });
+    mobileNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('active');
+        mobileNav.classList.remove('open');
+        document.body.style.overflow = '';
+      });
+    });
+
+    /* ═══ ELEMENTS ═══ */
+    const scrollProg    = document.getElementById('scroll-progress');
+    const navbar        = document.getElementById('navbar');
+    const heroContent   = document.getElementById('heroContent');
+    const heroElements  = document.getElementById('heroElements');
+    const scrollHint    = document.getElementById('scrollHint');
+    const cursorGlow    = document.getElementById('cursor-glow');
+    const scrubFrames   = document.getElementById('scrubFrames');
+    const totalFrames   = 144;
+    const frameFiles    = [];
+    for (let i = 0; i < totalFrames; i++) {
+      const num = String(i).padStart(3, '0');
+      frameFiles.push('frame_' + num + '_delay-0.033s.jpg');
+    }
+    /* Preload all frames */
+    frameFiles.forEach(src => { const img = new Image(); img.src = src; });
+    const scrubBar      = document.getElementById('scrubBar');
+    const scrubSection  = document.getElementById('video-scroll');
+    const scrubCounter  = document.getElementById('scrubCounter');
+    const scrubDots     = document.getElementById('scrubDots');
+    const sideLabels    = document.querySelectorAll('.scrub-side-label');
+    const sideBgLeft    = document.getElementById('sideBgLeft');
+    const sideBgRight   = document.getElementById('sideBgRight');
+    const dots          = document.querySelectorAll('.scrub-dot');
+    const frontTexts    = [0,1,2,3].map(i => document.getElementById('txt-' + i));
+    const bgTexts       = [0,1,2,3].map(i => document.getElementById('bg-'  + i));
+
+    /* ═══ CURSOR GLOW (lerped) ═══ */
+    let mx = 0, my = 0, gx = 0, gy = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function glowLoop() {
+      gx += (mx - gx) * 0.07;
+      gy += (my - gy) * 0.07;
+      cursorGlow.style.left = gx + 'px';
+      cursorGlow.style.top  = gy + 'px';
+      requestAnimationFrame(glowLoop);
+    })();
+
+    /* ═══ STAT CARD FLOAT ═══ */
+    setTimeout(() => {
+      document.querySelectorAll('.stat-card').forEach(c => c.classList.add('float'));
+    }, 1800);
+
+    /* ═══ SCROLL REVEAL ═══ */
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+    /* ═══ STATS COUNTER ═══ */
+    let statsGo = false;
+    function countUp(el) {
+      const t = +el.dataset.target, suf = t === 98 ? '%' : '+', dur = 2000, s = performance.now();
+      (function tick(now) {
+        const p = Math.min((now - s) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+        const v = Math.floor(e * t);
+        el.textContent = v >= 1000 ? (v/1000|0) + 'k' + suf : v + suf;
+        if (p < 1) requestAnimationFrame(tick);
+      })(s);
+    }
+    const statsObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting && !statsGo) {
+          statsGo = true;
+          document.querySelectorAll('#stats-bar .stat-num').forEach(countUp);
+          statsObs.disconnect();
+        }
+      });
+    }, { threshold: 0.3 });
+    statsObs.observe(document.getElementById('stats-bar'));
+
+    /* ═══ FRAME SCRUB ═══ */
+    let lastIdx = -1;
+
+    /* The first 100vh is the "hero" zone (progress 0-~17%).
+       After scrolling past the first viewport height, hero fades and phase texts appear. */
+    function updateScrub() {
+      const rect = scrubSection.getBoundingClientRect();
+      const max  = scrubSection.offsetHeight - window.innerHeight;
+      if (max <= 0) return;
+      const progress = Math.min(Math.max(-rect.top / max, 0), 1);
+
+      /* Hero fade: fade out hero in the first ~15% of scroll */
+      const heroFade = 1 - Math.min(progress / 0.12, 1);
+      heroElements.style.opacity = heroFade;
+      heroElements.style.pointerEvents = heroFade < 0.1 ? 'none' : 'auto';
+
+      /* Parallax on hero content */
+      if (progress < 0.15) {
+        const scrollAmt = -rect.top;
+        heroContent.style.transform = 'translateY(' + (scrollAmt * 0.4) + 'px)';
+      }
+
+      /* Hide scroll hint quickly */
+      if (scrollHint) scrollHint.style.opacity = heroFade;
+
+      /* Side background text glow on scroll */
+      const glowOn = progress > 0.05;
+      sideBgLeft.classList.toggle('glow', glowOn);
+      sideBgRight.classList.toggle('glow', glowOn);
+
+      /* Show scrub UI elements after hero fades */
+      const scrubUIOpacity = progress > 0.1 ? 1 : 0;
+      scrubCounter.style.opacity = scrubUIOpacity;
+      scrubDots.style.opacity = scrubUIOpacity;
+      sideLabels.forEach(l => l.style.opacity = scrubUIOpacity);
+
+      /* Frame scrub — map progress to frame index */
+      const frameIdx = Math.min(Math.floor(progress * totalFrames), totalFrames - 1);
+      scrubFrames.src = frameFiles[frameIdx];
+
+      /* Progress bar */
+      scrubBar.style.width = (progress * 100) + '%';
+
+      /* Smooth zoom */
+      const scale = 1 + progress * 0.12;
+      scrubFrames.style.transform = 'scale(' + scale + ')';
+
+      /* Phase texts: only show after hero zone (~15%-100% mapped to 4 phases) */
+      const phaseProgress = Math.max((progress - 0.15) / 0.85, 0);
+      const idx = phaseProgress < 0.25 ? 0 : phaseProgress < 0.5 ? 1 : phaseProgress < 0.75 ? 2 : 3;
+      const showPhaseTexts = progress > 0.13;
+
+      if (showPhaseTexts) {
+        if (idx !== lastIdx) {
+          frontTexts.forEach((t, i) => t.classList.toggle('visible', i === idx));
+          bgTexts.forEach((t, i) => t.classList.toggle('visible', i === idx));
+          dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+          scrubCounter.textContent = '0' + (idx + 1);
+          lastIdx = idx;
+        }
+      } else {
+        /* In hero zone — hide all phase texts */
+        if (lastIdx !== -1) {
+          frontTexts.forEach(t => t.classList.remove('visible'));
+          bgTexts.forEach(t => t.classList.remove('visible'));
+          lastIdx = -1;
+        }
+      }
+    }
+
+
+    /* ═══ MAIN SCROLL (single RAF) ═══ */
+    let ticking = false;
+    function onScroll() {
+      ticking = false;
+      const sy = window.scrollY;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+
+      scrollProg.style.width = ((sy / docH) * 100) + '%';
+      navbar.classList.toggle('scrolled', sy > 40);
+
+      updateScrub();
+    }
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+    }, { passive: true });
+
+    onScroll();
+
+    /* ═══ ACTIVE NAV ═══ */
+    const secs = document.querySelectorAll('section[id]');
+    const navA = document.querySelectorAll('.nav-links a');
+    const secObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navA.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+        }
+      });
+    }, { threshold: 0.3 });
+    secs.forEach(s => secObs.observe(s));
+
+    onScroll();
+  </script>
+</body>
+</html>
